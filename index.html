@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hash Tables: DSA Research Project</title>
+<meta name="claude:search" content="Interactive teaching page on hash tables: hash functions, collisions, chaining versus open addressing, load factor and resizing. Includes a live visualiser, Python code, Big-O analysis and a quiz. Course project on data structures and algorithms.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="#problem">1 Problem</a><a href="#how">2 How it works</a><a href="#example">3 Example</a><a href="#demo">4 Try it</a><a href="#code">5 Python</a><a href="#complexity">6 Complexity</a><a href="#compare">7 Use</a><a href="#quiz-sec">8 Quiz</a></nav>
+<main>
+<h1>Hash Tables</h1><p class="sub">Hash functions, collisions, chaining vs open addressing, load factor, resizing.</p>
+
+<section id="problem"><h2><span>1</span>The problem</h2>
+<p>Searching a list for one item means checking items one by one: slow when there are millions. A hash table jumps straight to the right place in about one step.</p>
+<p><b>Everyday example:</b> a coat check. You hand over a ticket number and the attendant goes directly to hook 42 instead of searching every coat. The hash function is the rule that turns a key (a name) into a hook number.</p></section>
+
+<section id="how"><h2><span>2</span>How it works</h2>
+<p>1) A <b>hash function</b> turns the key into a number. 2) Take it <b>modulo</b> the table size to get a bucket index. 3) Store or find the item there. Two keys can map to the same bucket: a <b>collision</b>.</p>
+<svg viewBox="0 0 640 150" role="img" aria-label="Key goes through hash function to bucket index"><rect x="10" y="55" width="90" height="40" rx="6" fill="none"/><text x="55" y="80" text-anchor="middle">"cat"</text>
+<path d="M100 75H170" fill="none"/><rect x="170" y="45" width="140" height="60" rx="6" fill="none"/><text x="240" y="70" text-anchor="middle">hash(key)</text><text x="240" y="90" text-anchor="middle">sum of codes = 312</text>
+<path d="M310 75H380" fill="none"/><rect x="380" y="55" width="100" height="40" rx="6" fill="none"/><text x="430" y="80" text-anchor="middle">312 % 7 = 4</text>
+<path d="M480 75H530" fill="none"/><g><rect x="530" y="10" width="100" height="26" fill="none"/><rect x="530" y="36" width="100" height="26" fill="none"/><rect x="530" y="62" width="100" height="26" fill="none"/><rect x="530" y="88" width="100" height="26" fill="none"/><rect x="530" y="114" width="100" height="26" fill="none"/>
+<text x="580" y="28" text-anchor="middle">0</text><text x="580" y="54" text-anchor="middle">1</text><text x="580" y="80" text-anchor="middle">2</text><text x="580" y="106" text-anchor="middle">3</text><text x="580" y="132" text-anchor="middle">4: cat</text></g></svg>
+<ul><li><b>Chaining:</b> each bucket holds a list; colliding keys join the list.</li>
+<li><b>Open addressing (linear probing):</b> if the slot is taken, try the next one until a free slot is found.</li>
+<li><b>Load factor</b> = items / buckets. Above ~0.75 the table is <b>resized</b> and every key is rehashed.</li></ul></section>
+
+<section id="example"><h2><span>3</span>Step-by-step example</h2>
+<p>Table size 7, hash = sum of character codes mod 7. Insert, in order: cat, dog, bat, rat, owl, fox.</p>
+<div class="tbl"><table><tr><th>Step</th><th>Key</th><th>Sum</th><th>Sum mod 7</th><th>Chaining</th><th>Linear probing</th></tr>
+<tr><td>1</td><td>cat</td><td>312</td><td>4</td><td>bucket 4</td><td>slot 4</td></tr>
+<tr><td>2</td><td>dog</td><td>314</td><td>6</td><td>bucket 6</td><td>slot 6</td></tr>
+<tr><td>3</td><td>bat</td><td>311</td><td>3</td><td>bucket 3</td><td>slot 3</td></tr>
+<tr><td>4</td><td>rat</td><td>327</td><td>5</td><td>bucket 5</td><td>slot 5</td></tr>
+<tr><td>5</td><td>owl</td><td>338</td><td>2</td><td>bucket 2</td><td>slot 2</td></tr>
+<tr><td>6</td><td>fox</td><td>333</td><td>4</td><td><b>collision</b>: joins cat in bucket 4</td><td><b>collision</b>: 4, 5, 6 taken, wraps to slot 0</td></tr></table></div>
+<p>Final load factor 6/7 = 0.86, above 0.75, so a real table would now resize to 15 slots (see the Python output).</p><h3>Watch it step by step</h3><div class="row"><button id="prev" class="alt">◀ Previous</button><button id="next">Next ▶</button><button id="play" class="alt">▶ Play</button><button id="sreset" class="alt">Reset</button></div>
+<div id="smsg" class="card" role="status"></div><div class="two"><div><b>Chaining</b><div id="st1"></div></div><div><b>Linear probing</b><div id="st2"></div></div></div></section>
+
+<section id="demo"><h2><span>4</span>Interactive: hash lab</h2>
+<p>Insert keys, <b>click any key to delete it</b>, and change the settings: the same keys are re-hashed so you see the effect. Try <b>First letter</b> plus <b>+10 random</b> to watch a bad hash function pile keys into a few buckets.</p>
+<div class="row"><input id="key" placeholder="type a key" autocomplete="off"><button id="ins">Insert</button><button id="look" class="alt">Lookup</button><button id="rnd" class="alt">+10 random</button><button id="rst" class="alt">Clear</button></div>
+<div class="row"><label>Method <select id="mode"><option value="chain">Chaining</option><option value="open">Open addressing</option></select></label>
+<label>Hash <select id="fn"><option value="sum">Sum of codes</option><option value="first">First letter (weak)</option><option value="poly">Polynomial (base 31)</option></select></label>
+<label>Size <select id="size"><option>5</option><option selected>7</option><option>11</option><option>17</option></select></label>
+<label>Max load <input type="range" id="max" min="0.5" max="0.9" step="0.05" value="0.75"> <span id="maxv">0.75</span></label></div>
+<div id="live" class="sub"></div><div id="msg" role="status"></div><p id="stats" class="card"></p>
+<div class="hist" id="hist"></div><p class="sub">Bars: chain length per bucket (chaining) or how far each key sits from its home slot (probing). † marks a deleted slot (tombstone).</p><div id="tbl"></div></section>
+
+<section id="code"><h2><span>5</span>Python code</h2>
+<p>File <code>hashtable.py</code> (chaining with automatic resizing):</p>
+<pre><code>class HashTable:
+    &quot;&quot;&quot;Hash table using chaining: each bucket is a list of (key, value) pairs.&quot;&quot;&quot;
+
+    def __init__(self, size=7, max_load=0.75):
+        self.size = size
+        self.max_load = max_load
+        self.count = 0
+        self.buckets = [[] for _ in range(size)]
+
+    def _hash(self, key):
+        # Sum of character codes, folded into the table with modulo.
+        return sum(ord(c) for c in key) % self.size
+
+    def put(self, key, value):
+        bucket = self.buckets[self._hash(key)]
+        for i, (k, _) in enumerate(bucket):
+            if k == key:                 # key exists: update value
+                bucket[i] = (key, value)
+                return
+        bucket.append((key, value))      # new key (collision = same bucket)
+        self.count += 1
+        if self.count / self.size &gt; self.max_load:
+            self._resize()
+
+    def get(self, key):
+        for k, v in self.buckets[self._hash(key)]:
+            if k == key:
+                return v
+        raise KeyError(key)
+
+    def _resize(self):
+        old = [pair for b in self.buckets for pair in b]
+        self.size = self.size * 2 + 1    # grow, then rehash every key
+        self.buckets = [[] for _ in range(self.size)]
+        self.count = 0
+        for k, v in old:
+            self.put(k, v)
+
+
+if __name__ == &quot;__main__&quot;:
+    t = HashTable()
+    for i, w in enumerate([&quot;cat&quot;, &quot;dog&quot;, &quot;bat&quot;, &quot;rat&quot;, &quot;owl&quot;, &quot;fox&quot;], 1):
+        t.put(w, i)
+    print(f&quot;size={t.size} count={t.count}&quot;)
+    print(&quot;fox -&gt;&quot;, t.get(&quot;fox&quot;))
+    for i, b in enumerate(t.buckets):
+        if b:
+            print(i, b)
+</code></pre>
+<p><b>Output:</b></p>
+<pre>size=15 count=6
+fox -> 6
+3 [('fox', 6)]
+8 [('owl', 5)]
+11 [('bat', 3)]
+12 [('cat', 1), ('rat', 4)]
+14 [('dog', 2)]</pre>
+<p class="sub">After the sixth insert the load (0.86) exceeds 0.75, so the table grows to 15 and all keys are rehashed, which moves fox away from cat.</p></section>
+
+<section id="complexity"><h2><span>6</span>Complexity</h2>
+<div class="tbl"><table><tr><th>Operation</th><th>Best</th><th>Average</th><th>Worst</th></tr>
+<tr><td>Insert / lookup / delete</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+<tr><td>Resize (rehash)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>Space</td><td colspan="3">O(n)</td></tr></table></div>
+<p><b>Why:</b> with a good hash function and a bounded load factor, buckets stay short (about n/m items), so each operation takes constant time. If every key collides, one bucket holds all n items and we scan them all: O(n). Resizing costs O(n) but happens rarely, since the size doubles, so inserts are O(1) <i>amortised</i>.</p></section>
+
+<section id="compare"><h2><span>7</span>Comparison and real-world use</h2>
+<div class="tbl"><table><tr><th></th><th>Hash table</th><th>Sorted list + binary search</th></tr>
+<tr><td>Lookup</td><td>O(1) average</td><td>O(log n)</td></tr><tr><td>Insert</td><td>O(1) average</td><td>O(n) (shifting)</td></tr><tr><td>Ordered traversal</td><td>No</td><td>Yes</td></tr></table></div>
+<p><b>Chaining vs open addressing:</b> chaining degrades gracefully at high load; probing is more cache-friendly but needs a lower load factor.</p>
+<p><b>Used in:</b> Python <code>dict</code> and <code>set</code> (CPython uses open addressing), database indexes, caches, compiler symbol tables, and counting words or duplicates.</p></section>
+
+<section id="quiz-sec"><h2><span>8</span>Self-check quiz</h2><div id="quiz"></div>
+<h3>Sources</h3><ol>
+<li>Miller, B. and Ranum, D. <i>Problem Solving with Algorithms and Data Structures using Python</i>, chapter on hashing. <a href="https://runestone.academy/ns/books/published/pythonds/SortSearch/Hashing.html">Runestone Academy</a>.</li>
+<li>Goodrich, M., Tamassia, R. and Goldwasser, M. <i>Data Structures and Algorithms in Python</i>, Wiley, chapter on hash tables.</li>
+<li>Python documentation, <a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict">Mapping types: dict</a>.</li></ol></section>
+</main><script src="script.js"></script></body></html>
