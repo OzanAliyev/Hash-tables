@@ -29,7 +29,7 @@ class HashTable:
 
     def _resize(self):
         old=[pair for b in self.buckets for pair in b]
-        self.size=self.size * 2 + 1    # grow, then rehash every key
+        self.size=self.size*2+1    # grow, then rehash every key
         self.buckets=[[] for _ in range(self.size)]
         self.count=0
         for k,v in old:
